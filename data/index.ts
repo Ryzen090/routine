@@ -212,25 +212,6 @@ export const defaultNotes: Note[] = [
     updatedAt: new Date().toISOString(),
   },
   {
-    id: "6",
-    title: "Fitness",
-    content: "Stay healthy",
-    subNotes: [
-      {
-        id: "1-1",
-        content: "Workout",
-        completed: false,
-      },
-      {
-        id: "1-2",
-        content: "Drink Water",
-        completed: false,
-      },
-    ],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
     id: "4",
     title: "Travel",
     content: "Explore New Places",
@@ -300,25 +281,31 @@ export const defaultPayments: Payment[] = [
   },
   {
     id: "3",
-    title: "Rent & Food",
-    amount: 160,
+    title: "Room",
+    amount: 70,
     type: "expense",
   },
   {
     id: "4",
-    title: "Investing",
-    amount: 20,
+    title: "Food",
+    amount: 90,
     type: "expense",
   },
   {
     id: "5",
-    title: "Other",
+    title: "Trading Education",
     amount: 20,
     type: "expense",
   },
   {
     id: "6",
-    title: "Savings",
+    title: "Other",
+    amount: 25,
+    type: "expense",
+  },
+  {
+    id: "7",
+    title: "Emergency Savings",
     amount: 20,
     type: "expense",
   },

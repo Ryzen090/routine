@@ -102,78 +102,6 @@ export function Finance() {
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-2 gap-3">
-          <Card className="bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-800 shadow-sm">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-3">
-                <div className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                  INCOME
-                </div>
-                <div className="p-1.5 bg-emerald-100 dark:bg-emerald-950/60 rounded-lg">
-                  <ArrowUpRight className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-                </div>
-              </div>
-              <div className="text-xl font-bold text-gray-900 dark:text-white mb-1">
-                ${totalIncome.toFixed(2)}
-              </div>
-              <div className="text-xs text-gray-600 dark:text-slate-400">
-                {incomeCount} transaction{incomeCount !== 1 ? "s" : ""}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-800 shadow-sm hover:shadow-lg transition-all duration-300">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-3">
-                <div className="text-xs font-medium text-red-600 dark:text-red-400">EXPENSES</div>
-                <div className="p-1.5 bg-red-100 dark:bg-red-950/60 rounded-lg">
-                  <ArrowDownRight className="h-3 w-3 text-red-600 dark:text-red-400" />
-                </div>
-              </div>
-              <div className="text-xl font-bold text-gray-900 dark:text-white mb-1">
-                ${totalExpenses.toFixed(2)}
-              </div>
-              <div className="text-xs text-gray-600 dark:text-slate-400">
-                {expenseCount} transaction{expenseCount !== 1 ? "s" : ""}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-800 shadow-sm hover:shadow-lg transition-all duration-300">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-3">
-                <div className="text-xs font-medium text-blue-600 dark:text-blue-400">TRADING</div>
-                <div className="p-1.5 bg-blue-100 dark:bg-blue-950/60 rounded-lg">
-                  <TrendingUp className="h-3 w-3 text-blue-600 dark:text-blue-400" />
-                </div>
-              </div>
-              <div
-                className={`text-xl font-bold mb-1 ${tradingAmount >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}
-              >
-                ${tradingAmount.toFixed(2)}
-              </div>
-              <div className="text-xs text-gray-600 dark:text-slate-400">Trading P&L</div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-800 shadow-sm hover:shadow-lg transition-all duration-300">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-3">
-                <div className="text-xs font-medium text-purple-600 dark:text-purple-400">
-                  SAVINGS
-                </div>
-                <div className="p-1.5 bg-purple-100 dark:bg-purple-950/60 rounded-lg">
-                  <Shield className="h-3 w-3 text-purple-600 dark:text-purple-400" />
-                </div>
-              </div>
-              <div className="text-xl font-bold text-gray-900 dark:text-white mb-1">
-                {savingsRate.toFixed(1)}%
-              </div>
-              <div className="text-xs text-gray-600 dark:text-slate-400">Savings rate</div>
-            </CardContent>
-          </Card>
-        </div>
-
         <Card className="bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-800 shadow-sm">
           <CardHeader className="pb-2">
             <div className="flex justify-between items-center">
@@ -181,7 +109,9 @@ export function Finance() {
                 <CardTitle className="text-sm text-gray-900 dark:text-white">
                   Cash Flow Analysis
                 </CardTitle>
-                <div className="text-xs text-gray-600 dark:text-slate-400">Income vs Expenses</div>
+                <div className="text-xs text-gray-600 dark:text-slate-400">
+                  Income vs Expenses
+                </div>
               </div>
               <PieChart className="h-4 w-4 text-gray-400 dark:text-slate-500" />
             </div>
@@ -189,7 +119,9 @@ export function Finance() {
           <CardContent className="space-y-4">
             <div>
               <div className="flex justify-between text-xs mb-2">
-                <span className="text-gray-600 dark:text-slate-400">Income</span>
+                <span className="text-gray-600 dark:text-slate-400">
+                  Income
+                </span>
                 <span className="font-medium text-emerald-600 dark:text-emerald-400">
                   ${totalIncome.toFixed(2)}
                 </span>
@@ -204,7 +136,9 @@ export function Finance() {
 
             <div>
               <div className="flex justify-between text-xs mb-2">
-                <span className="text-gray-600 dark:text-slate-400">Expenses</span>
+                <span className="text-gray-600 dark:text-slate-400">
+                  Expenses
+                </span>
                 <span className="font-medium text-red-600 dark:text-red-400">
                   ${totalExpenses.toFixed(2)}
                 </span>
@@ -219,7 +153,9 @@ export function Finance() {
 
             <div className="border-t border-gray-100 dark:border-slate-800 pt-4 space-y-2">
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600 dark:text-slate-400">Net Cash Flow</span>
+                <span className="text-sm text-gray-600 dark:text-slate-400">
+                  Net Cash Flow
+                </span>
                 <div
                   className={`text-sm font-bold ${balance >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}
                 >
@@ -227,7 +163,9 @@ export function Finance() {
                 </div>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600 dark:text-slate-400">Trading Result</span>
+                <span className="text-sm text-gray-600 dark:text-slate-400">
+                  Trading Result
+                </span>
                 <div
                   className={`text-sm font-bold ${tradingAmount >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}
                 >
@@ -243,7 +181,9 @@ export function Finance() {
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-3">
                 <div>
-                  <CardTitle className="text-sm text-gray-900 dark:text-white">All Transactions</CardTitle>
+                  <CardTitle className="text-sm text-gray-900 dark:text-white">
+                    All Transactions
+                  </CardTitle>
                   <div className="text-xs text-gray-600 dark:text-slate-400">
                     Today&apos;s activity
                   </div>
@@ -266,7 +206,9 @@ export function Finance() {
                   key={item.title + item.type}
                   className="flex justify-between text-xs border-b border-gray-50 dark:border-slate-800/60 pb-2 last:border-0"
                 >
-                  <span className="text-gray-700 dark:text-slate-300 font-medium">{item.title}</span>
+                  <span className="text-gray-700 dark:text-slate-300 font-medium">
+                    {item.title}
+                  </span>
                   <span
                     className={`text-xs font-semibold ${
                       item.type === "income"
@@ -281,10 +223,14 @@ export function Finance() {
               ))}
 
             <div className="flex justify-between text-xs pt-2">
-              <span className="text-gray-600 dark:text-slate-400">Savings Rate</span>
+              <span className="text-gray-600 dark:text-slate-400">
+                Savings Rate
+              </span>
               <span
                 className={`font-medium ${
-                  balance > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"
+                  balance > 0
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-red-600 dark:text-red-400"
                 }`}
               >
                 {totalIncome > 0

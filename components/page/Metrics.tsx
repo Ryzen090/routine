@@ -209,7 +209,7 @@ export function Metrics() {
   };
 
   const monthlyTotal = calculateMonthlyTotal();
-  const totalBalance = 15 + monthlyTotal;
+  const totalBalance = 20 + monthlyTotal;
 
   const resetToCurrentMonth = () => {
     const newCycle = getCurrentCycleMonth();
@@ -252,7 +252,9 @@ export function Metrics() {
             <Goal className="w-7 h-7 text-white" />
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Discipline</h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+              Discipline
+            </h2>
             <p className="text-gray-600 dark:text-slate-400 mt-1">
               Becoming the best version of myself
             </p>
@@ -406,7 +408,9 @@ export function Metrics() {
               <div className="flex justify-between items-center">
                 <div className="flex items-center gap">
                   <div>
-                    <CardTitle className="text-sm text-gray-900 dark:text-white">Monthly Trading</CardTitle>
+                    <CardTitle className="text-sm text-gray-900 dark:text-white">
+                      Monthly Trading
+                    </CardTitle>
                     <div className="text-xs text-gray-600 dark:text-slate-400">
                       {getCycleDisplayName()}
                     </div>
@@ -430,16 +434,20 @@ export function Metrics() {
                 <div className="mt-4">
                   <div className="flex justify-between text-xs text-gray-600 dark:text-slate-400 mb-2">
                     <span>Starting Balance:</span>
-                    <span className="font-medium text-gray-900 dark:text-slate-200">$15.00</span>
+                    <span className="font-medium text-gray-900 dark:text-slate-200">
+                      $20.00
+                    </span>
                   </div>
 
                   <div className="flex justify-between text-xs mb-2">
-                    <span className="text-gray-600 dark:text-slate-400">Current Balance:</span>
+                    <span className="text-gray-600 dark:text-slate-400">
+                      Current Balance:
+                    </span>
                     <span
                       className={`font-semibold ${
-                        totalBalance < 15
+                        totalBalance < 20
                           ? "text-red-600 dark:text-red-400"
-                          : totalBalance > 15
+                          : totalBalance > 20
                             ? "text-emerald-600 dark:text-emerald-400"
                             : "text-gray-600 dark:text-slate-400"
                       }`}
@@ -449,10 +457,14 @@ export function Metrics() {
                   </div>
 
                   <div className="flex justify-between text-xs font-semibold border-t border-gray-100 dark:border-slate-800 pt-2">
-                    <span className="text-gray-600 dark:text-slate-400">Monthly P/L:</span>
+                    <span className="text-gray-600 dark:text-slate-400">
+                      Monthly P/L:
+                    </span>
                     <span
                       className={
-                        monthlyTotal >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"
+                        monthlyTotal >= 0
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-red-600 dark:text-red-400"
                       }
                     >
                       ${Math.abs(monthlyTotal).toFixed(2)}
@@ -460,10 +472,14 @@ export function Metrics() {
                   </div>
 
                   <div className="flex justify-between text-xs font-semibold border-t border-gray-100 dark:border-slate-800 pt-2 mt-2">
-                    <span className="text-gray-600 dark:text-slate-400">This Week P/L :</span>
+                    <span className="text-gray-600 dark:text-slate-400">
+                      This Week P/L :
+                    </span>
                     <span
                       className={
-                        weeklyTotal >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"
+                        weeklyTotal >= 0
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-red-600 dark:text-red-400"
                       }
                     >
                       ${Math.abs(weeklyTotal).toFixed(2)}
@@ -490,8 +506,12 @@ export function Metrics() {
                     </div>
                     <div className="space-y-2">
                       <div className="flex justify-between text-xs">
-                        <span className="text-gray-600 dark:text-slate-400">Starting Capital:</span>
-                        <span className="font-medium text-gray-900 dark:text-white">$15.00</span>
+                        <span className="text-gray-600 dark:text-slate-400">
+                          Starting Capital:
+                        </span>
+                        <span className="font-medium text-gray-900 dark:text-white">
+                          $20.00
+                        </span>
                       </div>
                       <div className="flex justify-between text-xs">
                         <span
@@ -535,16 +555,18 @@ export function Metrics() {
                                 : "text-gray-600 dark:text-slate-400"
                           }
                         >
-                          {Math.abs((monthlyTotal / 15) * 100).toFixed(1)}%
+                          {Math.abs((monthlyTotal / 20) * 100).toFixed(1)}%
                         </span>
                       </div>
                       <div className="flex justify-between text-xs font-bold border-t border-gray-200 dark:border-slate-700 pt-2">
-                        <span className="text-gray-900 dark:text-white">Total Balance:</span>
+                        <span className="text-gray-900 dark:text-white">
+                          Total Balance:
+                        </span>
                         <span
                           className={
-                            totalBalance > 15
+                            totalBalance > 20
                               ? "text-emerald-600 dark:text-emerald-400"
-                              : totalBalance < 15
+                              : totalBalance < 20
                                 ? "text-red-600 dark:text-red-400"
                                 : "text-gray-600 dark:text-slate-400"
                           }
@@ -574,9 +596,9 @@ export function Metrics() {
                 </div>
                 <div className="text-xs mt-1">
                   {monthlyTotal > 0
-                    ? `${Math.abs((monthlyTotal / 15) * 100).toFixed(1)}% Return`
+                    ? `${Math.abs((monthlyTotal / 20) * 100).toFixed(1)}% Return`
                     : monthlyTotal < 0
-                      ? `${Math.abs((monthlyTotal / 15) * 100).toFixed(1)}% Loss`
+                      ? `${Math.abs((monthlyTotal / 20) * 100).toFixed(1)}% Loss`
                       : "0% Change"}
                 </div>
               </div>
@@ -643,7 +665,9 @@ export function Metrics() {
                   )}
                   {currentWeekData[todayDayName] && (
                     <div className="text-xs pt-1 flex justify-between">
-                      <span className="text-gray-600 dark:text-slate-400">Target Progress:</span>
+                      <span className="text-gray-600 dark:text-slate-400">
+                        Target Progress:
+                      </span>
                       {(() => {
                         const amount = parseFloat(
                           currentWeekData[todayDayName] || "0",
@@ -764,7 +788,9 @@ export function Metrics() {
                           </div>
                           <div
                             className={`text-lg font-bold ${
-                              weekTotal >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"
+                              weekTotal >= 0
+                                ? "text-emerald-600 dark:text-emerald-400"
+                                : "text-red-600 dark:text-red-400"
                             }`}
                           >
                             ${Math.abs(weekTotal).toFixed(2)}
@@ -773,43 +799,41 @@ export function Metrics() {
 
                         <div className="mt-4 space-y-2">
                           <div className="grid grid-cols-5 gap-2">
-                            {dayAmounts.map(
-                              ({ day, amount, isInCycle }) => (
-                                <div key={day} className="text-center">
-                                  <div className="text-xs text-gray-500 dark:text-slate-400 mb-1">
-                                    {day.slice(0, 1)}
-                                  </div>
-                                  <div
-                                    className={`h-10 rounded-lg flex items-center justify-center text-xs border ${
-                                      !isInCycle
-                                        ? "text-gray-300 dark:text-slate-600 bg-gray-100 dark:bg-slate-800/40 border-gray-200 dark:border-slate-800 opacity-50"
-                                        : amount === null
-                                          ? "text-gray-400 dark:text-slate-500 bg-gray-50 dark:bg-slate-800/80 border-gray-100 dark:border-slate-700"
-                                          : amount > 0
-                                            ? "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 font-semibold"
-                                            : amount < 0
-                                              ? "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800 font-semibold"
-                                              : "text-gray-600 dark:text-slate-400 bg-gray-50 dark:bg-slate-800 border-gray-200 dark:border-slate-700"
-                                    }`}
-                                    title={
-                                      !isInCycle
-                                        ? `Not in ${getCycleDisplayName()}`
-                                        : ""
-                                    }
-                                  >
-                                    {!isInCycle
-                                      ? "✗"
-                                      : amount === null
-                                        ? "-"
-                                        : amount > 0
-                                          ? `${amount.toFixed(2)}`
-                                          : amount < 0
-                                            ? `${Math.abs(amount).toFixed(2)}`
-                                            : "0.00"}
-                                  </div>
+                            {dayAmounts.map(({ day, amount, isInCycle }) => (
+                              <div key={day} className="text-center">
+                                <div className="text-xs text-gray-500 dark:text-slate-400 mb-1">
+                                  {day.slice(0, 1)}
                                 </div>
-                              ),
-                            )}
+                                <div
+                                  className={`h-10 rounded-lg flex items-center justify-center text-xs border ${
+                                    !isInCycle
+                                      ? "text-gray-300 dark:text-slate-600 bg-gray-100 dark:bg-slate-800/40 border-gray-200 dark:border-slate-800 opacity-50"
+                                      : amount === null
+                                        ? "text-gray-400 dark:text-slate-500 bg-gray-50 dark:bg-slate-800/80 border-gray-100 dark:border-slate-700"
+                                        : amount > 0
+                                          ? "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 font-semibold"
+                                          : amount < 0
+                                            ? "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800 font-semibold"
+                                            : "text-gray-600 dark:text-slate-400 bg-gray-50 dark:bg-slate-800 border-gray-200 dark:border-slate-700"
+                                  }`}
+                                  title={
+                                    !isInCycle
+                                      ? `Not in ${getCycleDisplayName()}`
+                                      : ""
+                                  }
+                                >
+                                  {!isInCycle
+                                    ? "✗"
+                                    : amount === null
+                                      ? "-"
+                                      : amount > 0
+                                        ? `${amount.toFixed(2)}`
+                                        : amount < 0
+                                          ? `${Math.abs(amount).toFixed(2)}`
+                                          : "0.00"}
+                                </div>
+                              </div>
+                            ))}
                           </div>
                         </div>
 
@@ -818,7 +842,9 @@ export function Metrics() {
                             <span className="text-xs text-gray-600 dark:text-slate-400">
                               Target avg:
                             </span>
-                            <span className="text-xs text-gray-600 dark:text-slate-400 font-medium">$25</span>
+                            <span className="text-xs text-gray-600 dark:text-slate-400 font-medium">
+                              $25
+                            </span>
                           </div>
                         </div>
                       </div>
