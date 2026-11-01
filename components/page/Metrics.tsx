@@ -72,7 +72,7 @@ export function Metrics() {
       5: "Friday",
     };
 
-    return dayMap[dayIndex] || "Today";
+    return dayMap[dayIndex] || "Weekend";
   };
 
   const todayDayName = getTodayDayName();
@@ -291,7 +291,7 @@ export function Metrics() {
       </div>
 
       {activeTab === "daily" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {state.notes.map((note) => (
             <div
               key={note.id}

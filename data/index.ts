@@ -35,17 +35,6 @@ export const defaultTasks: Task[] = [
     priority: "medium",
   },
   {
-    id: "4",
-    title: "Exercise",
-    icon: "🏋️‍♂️",
-    startTime: "08:20",
-    endTime: "08:40",
-    category: "health",
-    completed: false,
-    recurring: true,
-    priority: "high",
-  },
-  {
     id: "5",
     title: "Commute",
     icon: "🏍️",
@@ -111,22 +100,22 @@ export const defaultTasks: Task[] = [
     recurring: true,
     priority: "medium",
   },
-  {
-    id: "11",
-    title: "Reading",
-    icon: "📖",
-    startTime: "19:00",
-    endTime: "19:30",
-    category: "routine",
-    completed: false,
-    recurring: true,
-    priority: "high",
-  },
+  // {
+  //   id: "11",
+  //   title: "Reading",
+  //   icon: "📖",
+  //   startTime: "19:00",
+  //   endTime: "19:30",
+  //   category: "routine",
+  //   completed: false,
+  //   recurring: true,
+  //   priority: "high",
+  // },
   {
     id: "12",
     title: "Trading",
     icon: "📈",
-    startTime: "19:30",
+    startTime: "20:30",
     endTime: "21:45",
     category: "learning",
     completed: false,
@@ -162,7 +151,7 @@ export const defaultNotes: Note[] = [
   {
     id: "1",
     title: "Coding",
-    content: "Build digital solutions",
+    content: "Improvement Code",
     subNotes: [
       {
         id: "1-1",
@@ -172,6 +161,25 @@ export const defaultNotes: Note[] = [
       {
         id: "1-2",
         content: "Learn frontend development",
+        completed: false,
+      },
+    ],
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+  {
+    id: "5",
+    title: "Trading",
+    content: "Learn Trading",
+    subNotes: [
+      {
+        id: "1-1",
+        content: "Inner Circle Trader (ICT)",
+        completed: false,
+      },
+      {
+        id: "1-2",
+        content: "Candle Range Theory (CRT)",
         completed: false,
       },
     ],
@@ -193,32 +201,13 @@ export const defaultNotes: Note[] = [
     updatedAt: new Date().toISOString(),
   },
   {
-    id: "5",
-    title: "Trading",
-    content: "Learn Trading Forex",
-    subNotes: [
-      {
-        id: "1-1",
-        content: "Inner Circle Trader (ICT)",
-        completed: false,
-      },
-      {
-        id: "1-2",
-        content: "Candle Range Theory (CRT)",
-        completed: false,
-      },
-    ],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
     id: "4",
     title: "Travel",
     content: "Explore New Places",
     subNotes: [
       {
         id: "1-2",
-        content: "កំពត",
+        content: "កែប",
         completed: true,
       },
       {
