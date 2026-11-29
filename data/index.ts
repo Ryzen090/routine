@@ -270,7 +270,7 @@ export const defaultPayments: Payment[] = [
   },
   {
     id: "3",
-    title: "Room",
+    title: "Rent",
     amount: 70,
     type: "expense",
   },
@@ -282,8 +282,8 @@ export const defaultPayments: Payment[] = [
   },
   {
     id: "5",
-    title: "Trading Education",
-    amount: 20,
+    title: "Invest",
+    amount: 10,
     type: "expense",
   },
   {
@@ -294,7 +294,7 @@ export const defaultPayments: Payment[] = [
   },
   {
     id: "7",
-    title: "Emergency Savings",
+    title: "Savings",
     amount: 20,
     type: "expense",
   },

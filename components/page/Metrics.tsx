@@ -209,7 +209,7 @@ export function Metrics() {
   };
 
   const monthlyTotal = calculateMonthlyTotal();
-  const totalBalance = 20 + monthlyTotal;
+  const totalBalance = 10 + monthlyTotal;
 
   const resetToCurrentMonth = () => {
     const newCycle = getCurrentCycleMonth();
@@ -435,7 +435,7 @@ export function Metrics() {
                   <div className="flex justify-between text-xs text-gray-600 dark:text-slate-400 mb-2">
                     <span>Starting Balance:</span>
                     <span className="font-medium text-gray-900 dark:text-slate-200">
-                      $20.00
+                      $10.00
                     </span>
                   </div>
 
@@ -445,9 +445,9 @@ export function Metrics() {
                     </span>
                     <span
                       className={`font-semibold ${
-                        totalBalance < 20
+                        totalBalance < 10
                           ? "text-red-600 dark:text-red-400"
-                          : totalBalance > 20
+                          : totalBalance > 10
                             ? "text-emerald-600 dark:text-emerald-400"
                             : "text-gray-600 dark:text-slate-400"
                       }`}
@@ -510,7 +510,7 @@ export function Metrics() {
                           Starting Capital:
                         </span>
                         <span className="font-medium text-gray-900 dark:text-white">
-                          $20.00
+                          $10.00
                         </span>
                       </div>
                       <div className="flex justify-between text-xs">
@@ -555,7 +555,7 @@ export function Metrics() {
                                 : "text-gray-600 dark:text-slate-400"
                           }
                         >
-                          {Math.abs((monthlyTotal / 20) * 100).toFixed(1)}%
+                          {Math.abs((monthlyTotal / 10) * 100).toFixed(1)}%
                         </span>
                       </div>
                       <div className="flex justify-between text-xs font-bold border-t border-gray-200 dark:border-slate-700 pt-2">
@@ -564,9 +564,9 @@ export function Metrics() {
                         </span>
                         <span
                           className={
-                            totalBalance > 20
+                            totalBalance > 10
                               ? "text-emerald-600 dark:text-emerald-400"
-                              : totalBalance < 20
+                              : totalBalance < 10
                                 ? "text-red-600 dark:text-red-400"
                                 : "text-gray-600 dark:text-slate-400"
                           }
@@ -596,9 +596,9 @@ export function Metrics() {
                 </div>
                 <div className="text-xs mt-1">
                   {monthlyTotal > 0
-                    ? `${Math.abs((monthlyTotal / 20) * 100).toFixed(1)}% Return`
+                    ? `${Math.abs((monthlyTotal / 10) * 100).toFixed(1)}% Return`
                     : monthlyTotal < 0
-                      ? `${Math.abs((monthlyTotal / 20) * 100).toFixed(1)}% Loss`
+                      ? `${Math.abs((monthlyTotal / 10) * 100).toFixed(1)}% Loss`
                       : "0% Change"}
                 </div>
               </div>
@@ -672,7 +672,7 @@ export function Metrics() {
                         const amount = parseFloat(
                           currentWeekData[todayDayName] || "0",
                         );
-                        const target = 5;
+                        const target = 2;
                         const percentage = (amount / target) * 100;
                         const remaining = target - amount;
 
@@ -843,7 +843,7 @@ export function Metrics() {
                               Target avg:
                             </span>
                             <span className="text-xs text-gray-600 dark:text-slate-400 font-medium">
-                              $25
+                              $10
                             </span>
                           </div>
                         </div>

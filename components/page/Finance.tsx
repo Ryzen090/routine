@@ -1,15 +1,7 @@
-import {
-  Wallet,
-  Shield,
-  Sparkles,
-  PieChart,
-  TrendingUp,
-  ArrowUpRight,
-  ArrowDownRight,
-} from "lucide-react";
 import React from "react";
 import { useApp } from "@/contexts/AppContext";
 import { buildTradingTransactions } from "@/lib/helper";
+import { Wallet, Sparkles, PieChart } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 
 export function Finance() {
@@ -35,9 +27,6 @@ export function Finance() {
     [] as typeof allTransactions,
   );
 
-  const incomeCount = transactions.filter((p) => p.type === "income").length;
-  const expenseCount = transactions.filter((p) => p.type === "expense").length;
-
   const totalIncome = transactions
     .filter((p) => p.type === "income")
     .reduce((sum, p) => sum + p.amount, 0);
@@ -51,8 +40,6 @@ export function Finance() {
   const tradingAmount = tradingTransactions.reduce((sum, t) => {
     return t.type === "income" ? sum + t.amount : sum - t.amount;
   }, 0);
-
-  const savingsRate = totalIncome > 0 ? (balance / totalIncome) * 100 : 0;
 
   return (
     <div className="space-y-6 bg-white dark:bg-slate-950 min-h-screen pt-5 pb-20 px-4 transition-colors">
@@ -206,7 +193,7 @@ export function Finance() {
                   key={item.title + item.type}
                   className="flex justify-between text-xs border-b border-gray-50 dark:border-slate-800/60 pb-2 last:border-0"
                 >
-                  <span className="text-gray-700 dark:text-slate-300 font-medium">
+                  <span className="text-gray-700 dark:text-slate-300 font-medium uppercase">
                     {item.title}
                   </span>
                   <span
