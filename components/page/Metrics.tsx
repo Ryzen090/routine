@@ -208,8 +208,18 @@ export function Metrics() {
     return total;
   };
 
+  const startingBalance = state.payments
+    .filter(
+      (p) =>
+        p.id === "5" ||
+        (p.title.toLowerCase() === "invest" && p.type === "expense"),
+    )
+    .reduce((sum, p) => sum + p.amount, 0);
+
   const monthlyTotal = calculateMonthlyTotal();
-  const totalBalance = 10 + monthlyTotal;
+  const totalBalance = startingBalance + monthlyTotal;
+  const returnPercentage =
+    startingBalance > 0 ? Math.abs((monthlyTotal / startingBalance) * 100) : 0;
 
   const resetToCurrentMonth = () => {
     const newCycle = getCurrentCycleMonth();
@@ -435,7 +445,7 @@ export function Metrics() {
                   <div className="flex justify-between text-xs text-gray-600 dark:text-slate-400 mb-2">
                     <span>Starting Balance:</span>
                     <span className="font-medium text-gray-900 dark:text-slate-200">
-                      $10.00
+                      ${startingBalance.toFixed(2)}
                     </span>
                   </div>
 
@@ -445,9 +455,9 @@ export function Metrics() {
                     </span>
                     <span
                       className={`font-semibold ${
-                        totalBalance < 10
+                        totalBalance < startingBalance
                           ? "text-red-600 dark:text-red-400"
-                          : totalBalance > 10
+                          : totalBalance > startingBalance
                             ? "text-emerald-600 dark:text-emerald-400"
                             : "text-gray-600 dark:text-slate-400"
                       }`}
@@ -510,7 +520,7 @@ export function Metrics() {
                           Starting Capital:
                         </span>
                         <span className="font-medium text-gray-900 dark:text-white">
-                          $10.00
+                          ${startingBalance.toFixed(2)}
                         </span>
                       </div>
                       <div className="flex justify-between text-xs">
@@ -555,7 +565,7 @@ export function Metrics() {
                                 : "text-gray-600 dark:text-slate-400"
                           }
                         >
-                          {Math.abs((monthlyTotal / 10) * 100).toFixed(1)}%
+                          {returnPercentage.toFixed(1)}%
                         </span>
                       </div>
                       <div className="flex justify-between text-xs font-bold border-t border-gray-200 dark:border-slate-700 pt-2">
@@ -564,9 +574,9 @@ export function Metrics() {
                         </span>
                         <span
                           className={
-                            totalBalance > 10
+                            totalBalance > startingBalance
                               ? "text-emerald-600 dark:text-emerald-400"
-                              : totalBalance < 10
+                              : totalBalance < startingBalance
                                 ? "text-red-600 dark:text-red-400"
                                 : "text-gray-600 dark:text-slate-400"
                           }
@@ -596,9 +606,9 @@ export function Metrics() {
                 </div>
                 <div className="text-xs mt-1">
                   {monthlyTotal > 0
-                    ? `${Math.abs((monthlyTotal / 10) * 100).toFixed(1)}% Return`
+                    ? `${returnPercentage.toFixed(1)}% Return`
                     : monthlyTotal < 0
-                      ? `${Math.abs((monthlyTotal / 10) * 100).toFixed(1)}% Loss`
+                      ? `${returnPercentage.toFixed(1)}% Loss`
                       : "0% Change"}
                 </div>
               </div>

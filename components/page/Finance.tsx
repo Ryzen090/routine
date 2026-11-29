@@ -85,9 +85,18 @@ export function Finance() {
     return a.type === "income" ? -1 : 1;
   });
 
-  const visibleTransactions = sortedTransactions.filter(
-    (item) => !hiddenKeys.includes(getTransactionKey(item)),
+  const expenseTransactions = sortedTransactions.filter(
+    (item) => item.type === "expense",
   );
+
+  const visibleTransactions = sortedTransactions.filter(
+    (item) =>
+      item.type === "income" || !hiddenKeys.includes(getTransactionKey(item)),
+  );
+
+  const visibleExpensesCount = expenseTransactions.filter(
+    (item) => !hiddenKeys.includes(getTransactionKey(item)),
+  ).length;
 
   const toggleItemVisibility = (key: string) => {
     setHiddenKeys((prev) =>
@@ -95,11 +104,11 @@ export function Finance() {
     );
   };
 
-  const allShown = visibleTransactions.length === sortedTransactions.length;
+  const allShown = visibleExpensesCount === expenseTransactions.length;
 
   const toggleAllVisibility = () => {
     if (allShown) {
-      setHiddenKeys(sortedTransactions.map(getTransactionKey));
+      setHiddenKeys(expenseTransactions.map(getTransactionKey));
     } else {
       setHiddenKeys([]);
     }
@@ -267,7 +276,7 @@ export function Finance() {
                     <span>
                       {allShown
                         ? "Filter"
-                        : `${visibleTransactions.length}/${sortedTransactions.length}`}
+                        : `${visibleExpensesCount}/${expenseTransactions.length}`}
                     </span>
                   </Button>
                 </DialogTrigger>
@@ -282,8 +291,8 @@ export function Finance() {
 
                   <div className="flex items-center justify-between text-xs text-gray-500 dark:text-slate-400 border-b border-gray-100 dark:border-slate-800 pb-2">
                     <span>
-                      {visibleTransactions.length} of{" "}
-                      {sortedTransactions.length} shown
+                      {visibleExpensesCount} of {expenseTransactions.length}{" "}
+                      shown
                     </span>
                     <button
                       type="button"
@@ -295,7 +304,7 @@ export function Finance() {
                   </div>
 
                   <div className="max-h-[55vh] overflow-y-auto space-y-2 pr-1">
-                    {sortedTransactions.map((item) => {
+                    {expenseTransactions.map((item) => {
                       const key = getTransactionKey(item);
                       const isChecked = !hiddenKeys.includes(key);
 
