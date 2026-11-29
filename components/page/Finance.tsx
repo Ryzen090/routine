@@ -1,11 +1,62 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useApp } from "@/contexts/AppContext";
 import { buildTradingTransactions } from "@/lib/helper";
-import { Wallet, Sparkles, PieChart } from "lucide-react";
+import { Wallet, Sparkles, PieChart, SlidersHorizontal } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+
+const HIDDEN_ITEMS_STORAGE_KEY = "financeHiddenItems";
+
+function getTransactionKey(item: { title: string; type: string }) {
+  return `${item.title}-${item.type}`;
+}
 
 export function Finance() {
   const { state } = useApp();
+  const [hiddenKeys, setHiddenKeys] = useState<string[]>([]);
+  const [hasLoadedPrefs, setHasLoadedPrefs] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(HIDDEN_ITEMS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setHiddenKeys(
+            parsed.filter((k): k is string => typeof k === "string"),
+          );
+        }
+      }
+    } catch (error) {
+      console.error("Failed to load finance visibility preferences:", error);
+    } finally {
+      setHasLoadedPrefs(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hasLoadedPrefs) return;
+    try {
+      localStorage.setItem(
+        HIDDEN_ITEMS_STORAGE_KEY,
+        JSON.stringify(hiddenKeys),
+      );
+    } catch (error) {
+      console.error("Failed to save finance visibility preferences:", error);
+    }
+  }, [hiddenKeys, hasLoadedPrefs]);
+
   const tradingTransactions = buildTradingTransactions(state.weeklyTrades);
   const Transaction = [...state.payments];
   const allTransactions = [...state.payments, ...tradingTransactions];
@@ -27,11 +78,38 @@ export function Finance() {
     [] as typeof allTransactions,
   );
 
-  const totalIncome = transactions
+  const sortedTransactions = [...transactions].sort((a, b) => {
+    if (a.type === b.type) {
+      return b.amount - a.amount;
+    }
+    return a.type === "income" ? -1 : 1;
+  });
+
+  const visibleTransactions = sortedTransactions.filter(
+    (item) => !hiddenKeys.includes(getTransactionKey(item)),
+  );
+
+  const toggleItemVisibility = (key: string) => {
+    setHiddenKeys((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
+    );
+  };
+
+  const allShown = visibleTransactions.length === sortedTransactions.length;
+
+  const toggleAllVisibility = () => {
+    if (allShown) {
+      setHiddenKeys(sortedTransactions.map(getTransactionKey));
+    } else {
+      setHiddenKeys([]);
+    }
+  };
+
+  const totalIncome = visibleTransactions
     .filter((p) => p.type === "income")
     .reduce((sum, p) => sum + p.amount, 0);
 
-  const totalExpenses = transactions
+  const totalExpenses = visibleTransactions
     .filter((p) => p.type === "expense")
     .reduce((sum, p) => sum + p.amount, 0);
 
@@ -176,21 +254,101 @@ export function Finance() {
                   </div>
                 </div>
               </div>
+
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-8 gap-1.5 px-2.5 text-xs border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700"
+                  >
+                    <SlidersHorizontal className="h-3.5 w-3.5" />
+                    <span>
+                      {allShown
+                        ? "Filter"
+                        : `${visibleTransactions.length}/${sortedTransactions.length}`}
+                    </span>
+                  </Button>
+                </DialogTrigger>
+
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Monthly Payment</DialogTitle>
+                    <DialogDescription>
+                      Check the items you want to display in Finance.
+                    </DialogDescription>
+                  </DialogHeader>
+
+                  <div className="flex items-center justify-between text-xs text-gray-500 dark:text-slate-400 border-b border-gray-100 dark:border-slate-800 pb-2">
+                    <span>
+                      {visibleTransactions.length} of{" "}
+                      {sortedTransactions.length} shown
+                    </span>
+                    <button
+                      type="button"
+                      onClick={toggleAllVisibility}
+                      className="font-medium text-emerald-600 dark:text-emerald-400 hover:underline"
+                    >
+                      {allShown ? "Hide all" : "Show all"}
+                    </button>
+                  </div>
+
+                  <div className="max-h-[55vh] overflow-y-auto space-y-2 pr-1">
+                    {sortedTransactions.map((item) => {
+                      const key = getTransactionKey(item);
+                      const isChecked = !hiddenKeys.includes(key);
+
+                      return (
+                        <label
+                          key={key}
+                          className="flex items-center justify-between gap-3 rounded-lg border border-gray-100 dark:border-slate-800 px-3 py-2.5 cursor-pointer hover:bg-gray-50 dark:hover:bg-slate-800/60 transition-colors"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <Checkbox
+                              checked={isChecked}
+                              onCheckedChange={() => toggleItemVisibility(key)}
+                            />
+                            <span className="text-xs font-medium uppercase text-gray-800 dark:text-slate-200 truncate">
+                              {item.title}
+                            </span>
+                          </div>
+                          <span
+                            className={`text-xs font-semibold shrink-0 ${
+                              item.type === "income"
+                                ? "text-emerald-600 dark:text-emerald-400"
+                                : "text-red-600 dark:text-red-400"
+                            }`}
+                          >
+                            {item.type === "income" ? "+" : "-"}$
+                            {item.amount.toFixed(2)}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+
+                  <DialogFooter>
+                    <DialogClose asChild>
+                      <Button type="button" size="sm">
+                        Done
+                      </Button>
+                    </DialogClose>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
             </div>
           </CardHeader>
 
           <CardContent className="space-y-3 mt-4">
-            {transactions
-              .slice()
-              .sort((a, b) => {
-                if (a.type === b.type) {
-                  return b.amount - a.amount;
-                }
-                return a.type === "income" ? -1 : 1;
-              })
-              .map((item) => (
+            {visibleTransactions.length === 0 ? (
+              <div className="text-center text-xs text-gray-500 dark:text-slate-400 py-4">
+                No items selected. Use Filter to choose items to show.
+              </div>
+            ) : (
+              visibleTransactions.map((item) => (
                 <div
-                  key={item.title + item.type}
+                  key={getTransactionKey(item)}
                   className="flex justify-between text-xs border-b border-gray-50 dark:border-slate-800/60 pb-2 last:border-0"
                 >
                   <span className="text-gray-700 dark:text-slate-300 font-medium uppercase">
@@ -207,7 +365,8 @@ export function Finance() {
                     {item.amount.toFixed(2)}
                   </span>
                 </div>
-              ))}
+              ))
+            )}
 
             <div className="flex justify-between text-xs pt-2">
               <span className="text-gray-600 dark:text-slate-400">
