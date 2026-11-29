@@ -1,7 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { useApp } from "@/contexts/AppContext";
 import { buildTradingTransactions } from "@/lib/helper";
-import { Wallet, Sparkles, PieChart, SlidersHorizontal } from "lucide-react";
+import { Payment } from "@/types";
+import {
+  Wallet,
+  Sparkles,
+  PieChart,
+  SlidersHorizontal,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -17,6 +25,7 @@ import {
 } from "@/components/ui/dialog";
 
 const HIDDEN_ITEMS_STORAGE_KEY = "financeHiddenItems";
+const CUSTOM_ITEMS_STORAGE_KEY = "financeCustomPayments";
 
 function getTransactionKey(item: { title: string; type: string }) {
   return `${item.title}-${item.type}`;
@@ -25,21 +34,41 @@ function getTransactionKey(item: { title: string; type: string }) {
 export function Finance() {
   const { state } = useApp();
   const [hiddenKeys, setHiddenKeys] = useState<string[]>([]);
+  const [customPayments, setCustomPayments] = useState<Payment[]>([]);
+  const [newTitle, setNewTitle] = useState("");
+  const [newAmount, setNewAmount] = useState("");
   const [hasLoadedPrefs, setHasLoadedPrefs] = useState(false);
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(HIDDEN_ITEMS_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
+      const savedHidden = localStorage.getItem(HIDDEN_ITEMS_STORAGE_KEY);
+      if (savedHidden) {
+        const parsed = JSON.parse(savedHidden);
         if (Array.isArray(parsed)) {
           setHiddenKeys(
             parsed.filter((k): k is string => typeof k === "string"),
           );
         }
       }
+
+      const savedCustom = localStorage.getItem(CUSTOM_ITEMS_STORAGE_KEY);
+      if (savedCustom) {
+        const parsedCustom = JSON.parse(savedCustom);
+        if (Array.isArray(parsedCustom)) {
+          setCustomPayments(
+            parsedCustom.filter(
+              (p): p is Payment =>
+                Boolean(p) &&
+                typeof p.id === "string" &&
+                typeof p.title === "string" &&
+                typeof p.amount === "number" &&
+                (p.type === "expense" || p.type === "income"),
+            ),
+          );
+        }
+      }
     } catch (error) {
-      console.error("Failed to load finance visibility preferences:", error);
+      console.error("Failed to load finance preferences:", error);
     } finally {
       setHasLoadedPrefs(true);
     }
@@ -52,14 +81,18 @@ export function Finance() {
         HIDDEN_ITEMS_STORAGE_KEY,
         JSON.stringify(hiddenKeys),
       );
+      localStorage.setItem(
+        CUSTOM_ITEMS_STORAGE_KEY,
+        JSON.stringify(customPayments),
+      );
     } catch (error) {
-      console.error("Failed to save finance visibility preferences:", error);
+      console.error("Failed to save finance preferences:", error);
     }
-  }, [hiddenKeys, hasLoadedPrefs]);
+  }, [hiddenKeys, customPayments, hasLoadedPrefs]);
 
   const tradingTransactions = buildTradingTransactions(state.weeklyTrades);
-  const Transaction = [...state.payments];
-  const allTransactions = [...state.payments, ...tradingTransactions];
+  const Transaction = [...state.payments, ...customPayments];
+  const allTransactions = [...Transaction, ...tradingTransactions];
 
   const transactions = Transaction.reduce(
     (acc, curr) => {
@@ -112,6 +145,39 @@ export function Finance() {
     } else {
       setHiddenKeys([]);
     }
+  };
+
+  const parsedAmount = parseFloat(newAmount);
+  const canAddItem =
+    newTitle.trim().length > 0 && !isNaN(parsedAmount) && parsedAmount > 0;
+
+  const handleAddItem = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedTitle = newTitle.trim();
+    if (!trimmedTitle || isNaN(parsedAmount) || parsedAmount <= 0) return;
+
+    const newItem: Payment = {
+      id: `custom-${Date.now()}`,
+      title: trimmedTitle,
+      amount: parsedAmount,
+      type: "expense",
+    };
+
+    setCustomPayments((prev) => [...prev, newItem]);
+    const key = getTransactionKey(newItem);
+    setHiddenKeys((prev) => prev.filter((k) => k !== key));
+    setNewTitle("");
+    setNewAmount("");
+  };
+
+  const handleDeleteCustomItem = (item: { title: string; type: string }) => {
+    setCustomPayments((prev) =>
+      prev.filter(
+        (cp) => !(cp.title === item.title && cp.type === item.type),
+      ),
+    );
+    const key = getTransactionKey(item);
+    setHiddenKeys((prev) => prev.filter((k) => k !== key));
   };
 
   const totalIncome = visibleTransactions
@@ -285,9 +351,40 @@ export function Finance() {
                   <DialogHeader>
                     <DialogTitle>Monthly Payment</DialogTitle>
                     <DialogDescription>
-                      Check the items you want to display in Finance.
+                      Check the items you want to display or add a new item.
                     </DialogDescription>
                   </DialogHeader>
+
+                  <form
+                    onSubmit={handleAddItem}
+                    className="flex items-center gap-2"
+                  >
+                    <input
+                      type="text"
+                      value={newTitle}
+                      onChange={(e) => setNewTitle(e.target.value)}
+                      placeholder="Item name"
+                      className="flex-1 min-w-0 h-9 rounded-md border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-xs text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                    />
+                    <input
+                      type="number"
+                      min="0.01"
+                      step="0.01"
+                      value={newAmount}
+                      onChange={(e) => setNewAmount(e.target.value)}
+                      placeholder="Amount"
+                      className="w-24 h-9 rounded-md border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-xs text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                    />
+                    <Button
+                      type="submit"
+                      size="sm"
+                      disabled={!canAddItem}
+                      className="h-9 px-3 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                    >
+                      <Plus className="h-3.5 w-3.5 mr-1" />
+                      Add
+                    </Button>
+                  </form>
 
                   <div className="flex items-center justify-between text-xs text-gray-500 dark:text-slate-400 border-b border-gray-100 dark:border-slate-800 pb-2">
                     <span>
@@ -303,17 +400,21 @@ export function Finance() {
                     </button>
                   </div>
 
-                  <div className="max-h-[55vh] overflow-y-auto space-y-2 pr-1">
+                  <div className="max-h-[45vh] overflow-y-auto space-y-2 pr-1">
                     {expenseTransactions.map((item) => {
                       const key = getTransactionKey(item);
                       const isChecked = !hiddenKeys.includes(key);
+                      const isCustom = customPayments.some(
+                        (cp) =>
+                          cp.title === item.title && cp.type === item.type,
+                      );
 
                       return (
-                        <label
+                        <div
                           key={key}
-                          className="flex items-center justify-between gap-3 rounded-lg border border-gray-100 dark:border-slate-800 px-3 py-2.5 cursor-pointer hover:bg-gray-50 dark:hover:bg-slate-800/60 transition-colors"
+                          className="flex items-center justify-between gap-3 rounded-lg border border-gray-100 dark:border-slate-800 px-3 py-2.5 hover:bg-gray-50 dark:hover:bg-slate-800/60 transition-colors"
                         >
-                          <div className="flex items-center gap-3 min-w-0">
+                          <label className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
                             <Checkbox
                               checked={isChecked}
                               onCheckedChange={() => toggleItemVisibility(key)}
@@ -321,18 +422,23 @@ export function Finance() {
                             <span className="text-xs font-medium uppercase text-gray-800 dark:text-slate-200 truncate">
                               {item.title}
                             </span>
+                          </label>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="text-xs font-semibold text-red-600 dark:text-red-400">
+                              -${item.amount.toFixed(2)}
+                            </span>
+                            {isCustom && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteCustomItem(item)}
+                                aria-label={`Remove ${item.title}`}
+                                className="p-1 rounded text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            )}
                           </div>
-                          <span
-                            className={`text-xs font-semibold shrink-0 ${
-                              item.type === "income"
-                                ? "text-emerald-600 dark:text-emerald-400"
-                                : "text-red-600 dark:text-red-400"
-                            }`}
-                          >
-                            {item.type === "income" ? "+" : "-"}$
-                            {item.amount.toFixed(2)}
-                          </span>
-                        </label>
+                        </div>
                       );
                     })}
                   </div>
