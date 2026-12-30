@@ -56,30 +56,62 @@ export function getWeekNumber(date = new Date()): number {
   return Math.ceil((pastDaysOfYear + startOfYear.getDay() + 1) / 7);
 }
 
+function getCycleStartMonday(anchor26th: Date): Date {
+  const date = new Date(
+    anchor26th.getFullYear(),
+    anchor26th.getMonth(),
+    anchor26th.getDate(),
+  );
+  const day = date.getDay();
+
+  if (day === 0) {
+    // Sunday -> next Monday (27th)
+    date.setDate(date.getDate() + 1);
+  } else if (day === 6) {
+    // Saturday -> next Monday (28th)
+    date.setDate(date.getDate() + 2);
+  } else {
+    // Mon–Fri -> Monday of the same week (includes 22–25 in the new month)
+    date.setDate(date.getDate() - (day - 1));
+  }
+
+  return date;
+}
+
 export function getCycleMonthRange(month: number, year: number): CycleMonth {
+  const startDate = getCycleStartMonday(new Date(year, month - 1, 26));
+  const nextStartMonday = getCycleStartMonday(new Date(year, month, 26));
+  const endDate = new Date(nextStartMonday);
+  endDate.setDate(endDate.getDate() - 1);
+
   return {
     month,
     year,
-    startDate: new Date(year, month - 1, 26),
-    endDate: new Date(year, month, 25),
+    startDate,
+    endDate,
   };
 }
 
 export function getCurrentCycleMonth(now = new Date()): CycleMonth {
-  const currentDay = now.getDate();
-  const currentMonth = now.getMonth();
-  const currentYear = now.getFullYear();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const currentMonth = today.getMonth();
+  const currentYear = today.getFullYear();
 
-  if (currentDay >= 26) {
+  const nextCycleStart = getCycleStartMonday(
+    new Date(currentYear, currentMonth, 26),
+  );
+
+  if (today >= nextCycleStart) {
     return getCycleMonthRange(currentMonth + 1, currentYear);
   }
   return getCycleMonthRange(currentMonth, currentYear);
 }
 
 export function getCycleDisplayName(month: number, year: number): string {
-  const cycle = getCycleMonthRange(month, year);
-  const startMonth = MONTH_NAMES[cycle.startDate.getMonth()];
-  const endMonth = MONTH_NAMES[cycle.endDate.getMonth()];
+  const rawStart = new Date(year, month - 1, 26);
+  const rawEnd = new Date(year, month, 25);
+  const startMonth = MONTH_NAMES[rawStart.getMonth()];
+  const endMonth = MONTH_NAMES[rawEnd.getMonth()];
   return `${startMonth} 26 – ${endMonth} 25`;
 }
 
@@ -92,9 +124,6 @@ export function getWeeksInCycle(month: number, year: number): TradeWeek[] {
   const cycle = getCycleMonthRange(month, year);
 
   const currentWeekStart = new Date(cycle.startDate);
-  while (currentWeekStart.getDay() !== 1) {
-    currentWeekStart.setDate(currentWeekStart.getDate() + 1);
-  }
 
   while (currentWeekStart <= cycle.endDate) {
     const weekEnd = new Date(currentWeekStart);

@@ -79,89 +79,88 @@ export function TradingMetrics() {
   return (
     <div className="space-y-5">
       {/* Monthly Trading Summary */}
-      <Card className="relative overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950 text-white shadow-md">
-        <div
-          className={`pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full blur-3xl ${
-            monthlyTotal >= 0 ? "bg-emerald-500/20" : "bg-rose-500/20"
-          }`}
-        />
-        <div className="pointer-events-none absolute -bottom-10 -left-10 h-28 w-28 rounded-full bg-indigo-500/20 blur-3xl" />
+      <Card className="bg-white dark:bg-slate-900 border-gray-200/80 dark:border-slate-800 shadow-sm rounded-2xl">
+        <CardContent className="p-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 items-center">
+            <div className="space-y-3">
+              <div>
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+                  Monthly Trading
+                </h3>
+                <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
+                  {cycleDisplayName}
+                </p>
+              </div>
 
-        <CardContent className="relative p-5 space-y-4">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <span className="text-xs font-medium text-slate-300">
-                Monthly Trading
-              </span>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                {cycleDisplayName}
-              </p>
-            </div>
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                monthlyTotal > 0
-                  ? "bg-emerald-500/20 text-[#50D5A2]"
-                  : monthlyTotal < 0
-                    ? "bg-rose-500/20 text-rose-300"
-                    : "bg-white/10 text-slate-300"
-              }`}
-            >
-              {monthlyTotal >= 0 ? (
-                <TrendingUp className="h-3 w-3" />
-              ) : (
-                <TrendingDown className="h-3 w-3" />
-              )}
-              {monthlyTotal > 0
-                ? `+${returnPercentage.toFixed(1)}%`
-                : monthlyTotal < 0
-                  ? `-${returnPercentage.toFixed(1)}%`
-                  : "Break even"}
-            </span>
-          </div>
-
-          <div className="text-3xl font-bold tracking-tight tabular-nums text-white">
-            ${totalBalance.toFixed(2)}
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-white/10">
-            <div className="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
-              <div className="text-[11px] text-slate-400">Starting Capital</div>
-              <div className="text-xs font-semibold text-white mt-0.5 tabular-nums">
-                ${startingBalance.toFixed(2)}
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <span className="text-3xl font-bold tracking-tight tabular-nums text-gray-900 dark:text-white">
+                  ${totalBalance.toFixed(2)}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${
+                    monthlyTotal > 0
+                      ? "bg-[#50D5A2]/20 text-emerald-700 dark:text-[#50D5A2]"
+                      : monthlyTotal < 0
+                        ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
+                        : "bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-slate-400"
+                  }`}
+                >
+                  {monthlyTotal >= 0 ? (
+                    <TrendingUp className="h-3 w-3" />
+                  ) : (
+                    <TrendingDown className="h-3 w-3" />
+                  )}
+                  {monthlyTotal > 0
+                    ? `+${returnPercentage.toFixed(1)}%`
+                    : monthlyTotal < 0
+                      ? `-${returnPercentage.toFixed(1)}%`
+                      : "0.0%"}
+                </span>
               </div>
             </div>
 
-            <div className="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
-              <div className="text-[11px] text-slate-400">Monthly P/L</div>
-              <div
-                className={`text-xs font-semibold mt-0.5 tabular-nums ${
-                  monthlyTotal >= 0 ? "text-[#50D5A2]" : "text-rose-300"
-                }`}
-              >
-                {formatSignedCurrency(monthlyTotal)}
+            <div className="rounded-xl bg-gray-50/80 dark:bg-slate-800/50 px-3.5 py-1 divide-y divide-gray-200/60 dark:divide-slate-700/60 text-xs tabular-nums">
+              <div className="flex items-center justify-between py-2">
+                <span className="text-gray-500 dark:text-slate-400">
+                  Starting Capital
+                </span>
+                <span className="font-semibold text-gray-900 dark:text-white">
+                  ${startingBalance.toFixed(2)}
+                </span>
               </div>
-            </div>
 
-            <div className="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
-              <div className="text-[11px] text-slate-400">This Week P/L</div>
-              <div
-                className={`text-xs font-semibold mt-0.5 tabular-nums ${
-                  weeklyTotal >= 0 ? "text-[#50D5A2]" : "text-rose-300"
-                }`}
-              >
-                {formatSignedCurrency(weeklyTotal)}
+              <div className="flex items-center justify-between py-2">
+                <span className="text-gray-500 dark:text-slate-400">
+                  Monthly P/L
+                </span>
+                <span
+                  className={`font-semibold ${
+                    monthlyTotal > 0
+                      ? "text-emerald-600 dark:text-[#50D5A2]"
+                      : monthlyTotal < 0
+                        ? "text-rose-600 dark:text-rose-400"
+                        : "text-gray-600 dark:text-slate-400"
+                  }`}
+                >
+                  {formatSignedCurrency(monthlyTotal)}
+                </span>
               </div>
-            </div>
 
-            <div className="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
-              <div className="text-[11px] text-slate-400">Return</div>
-              <div
-                className={`text-xs font-semibold mt-0.5 tabular-nums ${
-                  monthlyTotal >= 0 ? "text-[#50D5A2]" : "text-rose-300"
-                }`}
-              >
-                {monthlyTotal < 0 ? "-" : monthlyTotal > 0 ? "+" : ""}
-                {returnPercentage.toFixed(1)}%
+              <div className="flex items-center justify-between py-2">
+                <span className="text-gray-500 dark:text-slate-400">
+                  This Week P/L
+                </span>
+                <span
+                  className={`font-semibold ${
+                    weeklyTotal > 0
+                      ? "text-emerald-600 dark:text-[#50D5A2]"
+                      : weeklyTotal < 0
+                        ? "text-rose-600 dark:text-rose-400"
+                        : "text-gray-600 dark:text-slate-400"
+                  }`}
+                >
+                  {formatSignedCurrency(weeklyTotal)}
+                </span>
               </div>
             </div>
           </div>
