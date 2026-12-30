@@ -77,25 +77,35 @@ export function Routine() {
     }
   };
 
+  const completedCount = todaysTasks.filter((task) => task.completed).length;
+
   const today = new Date().toLocaleDateString("en-US", {
     weekday: "long",
-    year: "numeric",
-    month: "long",
+    month: "short",
     day: "numeric",
+    year: "numeric",
   });
 
   return (
     <div className="p-4 lg:p-6 transition-colors">
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <h2 className="text-lg lg:text-xl font-bold flex items-center gap-2 text-gray-900 dark:text-white">
-            <Clock className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-            Today&apos;s Routine
-          </h2>
-          <p className="text-xs lg:text-sm text-gray-500 dark:text-slate-400 mt-0.5">
-            {today}
-          </p>
+      <div className="flex items-center justify-between gap-3 pb-3.5 mb-4 border-b border-gray-100 dark:border-slate-800">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-[#50D5A2]">
+            <Clock className="h-4 w-4" />
+          </span>
+          <div>
+            <h2 className="text-sm font-semibold text-gray-900 dark:text-white leading-tight">
+              Today&apos;s Routine
+            </h2>
+            <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
+              {today}
+            </p>
+          </div>
         </div>
+
+        <span className="rounded-lg bg-gray-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-gray-600 dark:text-slate-300 tabular-nums shrink-0">
+          {completedCount}/{todaysTasks.length}
+        </span>
       </div>
 
       {todaysTasks.length === 0 ? (
