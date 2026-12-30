@@ -5,16 +5,12 @@ import { Calendar } from "lucide-react";
 import { Quotes } from "@/components/view/Quotes";
 import { Routine } from "@/components/view/Routine";
 import { useApp } from "@/contexts/AppContext";
-import { getProgressCircleColor } from "@/lib/helper";
-
-const PROGRESS_MILESTONES = [0, 25, 50, 75, 100];
-const CIRCLE_CIRCUMFERENCE = 251.2;
 
 function getGreeting(): string {
   const hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
+  if (hour < 12) return "Good Morning";
+  if (hour < 18) return "Good Afternoon";
+  return "Good Evening";
 }
 
 export function Dashboard() {
@@ -30,108 +26,57 @@ export function Dashboard() {
     (task) => task.recurring || task.id === state.selectedDate,
   );
   const completedTasks = todaysTasks.filter((task) => task.completed);
-  const completionRate =
+  const roundedRate =
     todaysTasks.length > 0
-      ? (completedTasks.length / todaysTasks.length) * 100
+      ? Math.round((completedTasks.length / todaysTasks.length) * 100)
       : 0;
-  const roundedRate = Math.round(completionRate);
 
   return (
     <div className="min-h-screen bg-gray-50/70 dark:bg-slate-950 pt-6 pb-24 px-4 lg:px-2 transition-colors">
-      <div className="max-w-4xl mx-auto space-y-6">
-        <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-sm border border-gray-200/80 dark:border-slate-800">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-emerald-50 to-blue-50 dark:from-emerald-950/40 dark:to-blue-950/40 rounded-full -translate-y-16 translate-x-16 opacity-60 pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-purple-50 to-pink-50 dark:from-purple-950/40 dark:to-pink-950/40 rounded-full translate-y-12 -translate-x-12 opacity-60 pointer-events-none" />
-
-          <div className="relative z-10 space-y-6">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight mb-1">
-                  {getGreeting()}
-                </h1>
-                <div className="flex items-center gap-2 text-gray-500 dark:text-slate-400">
-                  <Calendar className="w-4 h-4" />
-                  <span className="text-sm font-medium">{today}</span>
-                </div>
-              </div>
-
-              <div className="relative w-14 h-14 flex-shrink-0">
-                <svg className="w-full h-full" viewBox="0 0 100 100">
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    className="stroke-gray-200 dark:stroke-slate-700"
-                    strokeWidth="6"
-                    fill="none"
-                  />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    stroke={getProgressCircleColor(completionRate)}
-                    strokeWidth="6"
-                    fill="none"
-                    strokeLinecap="round"
-                    strokeDasharray={CIRCLE_CIRCUMFERENCE}
-                    strokeDashoffset={
-                      CIRCLE_CIRCUMFERENCE * (1 - completionRate / 100)
-                    }
-                    transform="rotate(-90 50 50)"
-                    className="transition-all duration-700"
-                  />
-                </svg>
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-sm font-bold text-gray-800 dark:text-white tabular-nums">
-                    {roundedRate}%
-                  </span>
-                </div>
-              </div>
+      <div className="max-w-3xl mx-auto space-y-5">
+        {/* Header */}
+        <div className="flex items-end justify-between gap-3 px-0.5">
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-[#50D5A2] mb-1">
+              <Calendar className="h-3.5 w-3.5" />
+              <span>{today}</span>
             </div>
-
-            <div className="space-y-3">
-              <div className="flex justify-between items-center text-sm">
-                <span className="font-semibold text-gray-900 dark:text-white">
-                  Daily Progress
-                </span>
-                <span className="text-gray-500 dark:text-slate-400 tabular-nums">
-                  <strong className="text-gray-900 dark:text-white">
-                    {completedTasks.length}/{todaysTasks.length}
-                  </strong>{" "}
-                  ({roundedRate}%)
-                </span>
-              </div>
-
-              <div>
-                <div className="h-2.5 bg-gray-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-700 ease-out"
-                    style={{ width: `${completionRate}%` }}
-                  />
-                </div>
-
-                <div className="flex justify-between mt-2">
-                  {PROGRESS_MILESTONES.map((point) => (
-                    <div key={point} className="flex flex-col items-center">
-                      <div
-                        className={`w-2 h-2 rounded-full mb-1 transition-colors ${
-                          completionRate >= point
-                            ? "bg-emerald-500"
-                            : "bg-gray-300 dark:bg-slate-700"
-                        }`}
-                      />
-                      <span className="text-[11px] text-gray-500 dark:text-slate-400 tabular-nums">
-                        {point}%
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+            <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white leading-none">
+              {getGreeting()}
+            </h1>
           </div>
         </div>
 
-        <Quotes />
+        {/* Daily Progress Card */}
+        <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950 p-5 text-white shadow-md space-y-4">
+          <div className="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-emerald-500/20 blur-3xl" />
+
+          <div className="relative flex items-center justify-between gap-3">
+            <span className="text-xs font-medium text-slate-300">
+              Daily Progress
+            </span>
+            <span className="rounded-full bg-[#50D5A2]/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#50D5A2] tabular-nums">
+              {roundedRate === 100 ? "All done!" : `${roundedRate}%`}
+            </span>
+          </div>
+
+          <div className="relative flex gap-1.5 pt-1">
+            {todaysTasks.map((task, idx) => (
+              <div
+                key={task.id}
+                className={`h-2 flex-1 rounded-full transition-all duration-300 ${
+                  idx < completedTasks.length
+                    ? "bg-[#50D5A2]"
+                    : "bg-white/15"
+                }`}
+              />
+            ))}
+          </div>
+
+          <div className="relative pt-3 border-t border-white/10 text-center">
+            <Quotes className="text-slate-200" />
+          </div>
+        </div>
 
         <section className="rounded-2xl bg-white dark:bg-slate-900 shadow-sm border border-gray-200/80 dark:border-slate-800">
           <Routine />

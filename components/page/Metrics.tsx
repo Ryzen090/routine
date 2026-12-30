@@ -26,7 +26,7 @@ export function Metrics() {
           <div>
             <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-[#50D5A2] mb-1">
               <Goal className="h-3.5 w-3.5" />
-              <span>2027 Plan</span>
+              <span>2027 Plan Goal</span>
             </div>
             <h2 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white leading-none">
               Discipline

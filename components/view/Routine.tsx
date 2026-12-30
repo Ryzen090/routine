@@ -45,7 +45,10 @@ function persistDailyStats(tasks: Task[]) {
     existingStats.push(todayStats);
   }
 
-  localStorage.setItem("dailyTaskStats", JSON.stringify(existingStats.slice(-30)));
+  localStorage.setItem(
+    "dailyTaskStats",
+    JSON.stringify(existingStats.slice(-30)),
+  );
 }
 
 export function Routine() {
