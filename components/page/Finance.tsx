@@ -5,10 +5,9 @@ import { Payment } from "@/types";
 import {
   Wallet,
   Sparkles,
-  PieChart,
   SlidersHorizontal,
-  Plus,
-  Trash2,
+  ArrowDownLeft,
+  ArrowUpRight,
 } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -25,7 +24,6 @@ import {
 } from "@/components/ui/dialog";
 
 const HIDDEN_ITEMS_STORAGE_KEY = "financeHiddenItems";
-const CUSTOM_ITEMS_STORAGE_KEY = "financeCustomPayments";
 
 function getTransactionKey(item: { title: string; type: string }) {
   return `${item.title}-${item.type}`;
@@ -34,9 +32,6 @@ function getTransactionKey(item: { title: string; type: string }) {
 export function Finance() {
   const { state } = useApp();
   const [hiddenKeys, setHiddenKeys] = useState<string[]>([]);
-  const [customPayments, setCustomPayments] = useState<Payment[]>([]);
-  const [newTitle, setNewTitle] = useState("");
-  const [newAmount, setNewAmount] = useState("");
   const [hasLoadedPrefs, setHasLoadedPrefs] = useState(false);
 
   useEffect(() => {
@@ -47,23 +42,6 @@ export function Finance() {
         if (Array.isArray(parsed)) {
           setHiddenKeys(
             parsed.filter((k): k is string => typeof k === "string"),
-          );
-        }
-      }
-
-      const savedCustom = localStorage.getItem(CUSTOM_ITEMS_STORAGE_KEY);
-      if (savedCustom) {
-        const parsedCustom = JSON.parse(savedCustom);
-        if (Array.isArray(parsedCustom)) {
-          setCustomPayments(
-            parsedCustom.filter(
-              (p): p is Payment =>
-                Boolean(p) &&
-                typeof p.id === "string" &&
-                typeof p.title === "string" &&
-                typeof p.amount === "number" &&
-                (p.type === "expense" || p.type === "income"),
-            ),
           );
         }
       }
@@ -81,35 +59,26 @@ export function Finance() {
         HIDDEN_ITEMS_STORAGE_KEY,
         JSON.stringify(hiddenKeys),
       );
-      localStorage.setItem(
-        CUSTOM_ITEMS_STORAGE_KEY,
-        JSON.stringify(customPayments),
-      );
     } catch (error) {
       console.error("Failed to save finance preferences:", error);
     }
-  }, [hiddenKeys, customPayments, hasLoadedPrefs]);
+  }, [hiddenKeys, hasLoadedPrefs]);
 
   const tradingTransactions = buildTradingTransactions(state.weeklyTrades);
-  const Transaction = [...state.payments, ...customPayments];
-  const allTransactions = [...Transaction, ...tradingTransactions];
 
-  const transactions = Transaction.reduce(
-    (acc, curr) => {
-      const existing = acc.find(
-        (t) => t.title === curr.title && t.type === curr.type,
-      );
+  const transactions = state.payments.reduce<Payment[]>((acc, curr) => {
+    const existing = acc.find(
+      (t) => t.title === curr.title && t.type === curr.type,
+    );
 
-      if (existing) {
-        existing.amount += curr.amount;
-      } else {
-        acc.push({ ...curr });
-      }
+    if (existing) {
+      existing.amount += curr.amount;
+    } else {
+      acc.push({ ...curr });
+    }
 
-      return acc;
-    },
-    [] as typeof allTransactions,
-  );
+    return acc;
+  }, []);
 
   const sortedTransactions = [...transactions].sort((a, b) => {
     if (a.type === b.type) {
@@ -147,39 +116,6 @@ export function Finance() {
     }
   };
 
-  const parsedAmount = parseFloat(newAmount);
-  const canAddItem =
-    newTitle.trim().length > 0 && !isNaN(parsedAmount) && parsedAmount > 0;
-
-  const handleAddItem = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmedTitle = newTitle.trim();
-    if (!trimmedTitle || isNaN(parsedAmount) || parsedAmount <= 0) return;
-
-    const newItem: Payment = {
-      id: `custom-${Date.now()}`,
-      title: trimmedTitle,
-      amount: parsedAmount,
-      type: "expense",
-    };
-
-    setCustomPayments((prev) => [...prev, newItem]);
-    const key = getTransactionKey(newItem);
-    setHiddenKeys((prev) => prev.filter((k) => k !== key));
-    setNewTitle("");
-    setNewAmount("");
-  };
-
-  const handleDeleteCustomItem = (item: { title: string; type: string }) => {
-    setCustomPayments((prev) =>
-      prev.filter(
-        (cp) => !(cp.title === item.title && cp.type === item.type),
-      ),
-    );
-    const key = getTransactionKey(item);
-    setHiddenKeys((prev) => prev.filter((k) => k !== key));
-  };
-
   const totalIncome = visibleTransactions
     .filter((p) => p.type === "income")
     .reduce((sum, p) => sum + p.amount, 0);
@@ -194,140 +130,146 @@ export function Finance() {
     return t.type === "income" ? sum + t.amount : sum - t.amount;
   }, 0);
 
+  const expenseRatio =
+    totalIncome > 0 ? Math.min((totalExpenses / totalIncome) * 100, 100) : 0;
+  const remainingRatio =
+    totalIncome > 0 ? Math.max(100 - expenseRatio, 0) : 0;
+
   return (
-    <div className="space-y-6 bg-white dark:bg-slate-950 min-h-screen pt-5 pb-20 px-4 transition-colors">
+    <div className="min-h-screen bg-gray-50/70 dark:bg-slate-950 pt-6 pb-24 px-4 transition-colors">
       <div className="max-w-md mx-auto space-y-6">
-        <div className="text-center space-y-3">
-          <div className="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-gray-900 to-gray-800 dark:from-slate-800 dark:to-slate-900 rounded-2xl mb-2 shadow-lg border border-gray-700/20 dark:border-slate-700">
-            <Wallet className="w-7 h-7 text-white" />
-          </div>
+        <div className="flex items-end justify-between gap-3 px-0.5">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-[#50D5A2] mb-1">
+              <Wallet className="h-3.5 w-3.5" />
+              <span>Personal Finance</span>
+            </div>
+            <h2 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white leading-none">
               Finance Overview
             </h2>
-            <p className="text-gray-600 dark:text-slate-400 mt-1">
+            <p className="text-xs text-gray-500 dark:text-slate-400 mt-1.5">
               Track your daily income and expenses
             </p>
           </div>
+
+          <span className="rounded-lg bg-gray-100 dark:bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-gray-600 dark:text-slate-300 shrink-0">
+            {new Date().toLocaleDateString("en-US", {
+              month: "short",
+              year: "numeric",
+            })}
+          </span>
         </div>
 
-        <Card className="bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-800 shadow-sm">
-          <CardContent className="p-5 relative">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl" />
-            <div className="absolute bottom-0 left-0 w-20 h-20 bg-blue-500/10 rounded-full blur-2xl" />
-            <div className="relative">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-gray-800 dark:text-slate-200 text-xs font-medium">
-                  Total Balance
-                </span>
-                <Sparkles className="w-4 h-4 text-emerald-400" />
-              </div>
-              <div
-                className={`text-3xl font-bold mb-2 ${balance >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-500 dark:text-red-400"}`}
+        <Card className="relative overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950 text-white shadow-md">
+          <div
+            className={`pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full blur-3xl ${
+              balance >= 0 ? "bg-emerald-500/20" : "bg-rose-500/20"
+            }`}
+          />
+          <div className="pointer-events-none absolute -bottom-10 -left-10 h-28 w-28 rounded-full bg-indigo-500/20 blur-3xl" />
+
+          <CardContent className="relative p-5 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-slate-300">
+                Total Balance
+              </span>
+              <span
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                  balance >= 0
+                    ? "bg-emerald-500/20 text-emerald-300"
+                    : "bg-rose-500/20 text-rose-300"
+                }`}
               >
-                ${balance.toFixed(2)}
-              </div>
+                <Sparkles className="h-3 w-3" />
+                {balance >= 0 ? "Positive" : "Negative"}
+              </span>
+            </div>
 
-              <div className="flex items-center gap-2">
+            <div>
+              <div className="text-3xl font-bold tracking-tight tabular-nums text-white">
+                {balance < 0 ? "-" : ""}${Math.abs(balance).toFixed(2)}
+              </div>
+              <p className="text-xs text-slate-400 mt-1">
+                {balance >= 0 ? "Keep growing!" : "Watch your spending"}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-white/10">
+              <div className="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
+                <div className="text-[11px] text-slate-400">Income</div>
+                <div className="text-xs font-semibold text-emerald-300 mt-0.5 tabular-nums">
+                  +${totalIncome.toFixed(2)}
+                </div>
+              </div>
+              <div className="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
+                <div className="text-[11px] text-slate-400">Expenses</div>
+                <div className="text-xs font-semibold text-rose-300 mt-0.5 tabular-nums">
+                  -${totalExpenses.toFixed(2)}
+                </div>
+              </div>
+              <div className="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
+                <div className="text-[11px] text-slate-400">Net Cash Flow</div>
                 <div
-                  className={`text-xs px-2 py-1 rounded-full ${balance >= 0 ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400" : "bg-red-500/20 text-red-500 dark:text-red-400"}`}
+                  className={`text-xs font-semibold mt-0.5 tabular-nums ${
+                    balance >= 0 ? "text-emerald-300" : "text-rose-300"
+                  }`}
                 >
-                  {balance >= 0 ? "↑ Positive" : "↓ Negative"}
+                  {balance >= 0 ? "+" : "-"}${Math.abs(balance).toFixed(2)}
                 </div>
-                <div className="text-xs text-gray-500 dark:text-slate-400">
-                  {balance >= 0 ? "Keep growing!" : "Watch your spending"}
+              </div>
+              <div className="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
+                <div className="text-[11px] text-slate-400">Trading Result</div>
+                <div
+                  className={`text-xs font-semibold mt-0.5 tabular-nums ${
+                    tradingAmount >= 0 ? "text-emerald-300" : "text-rose-300"
+                  }`}
+                >
+                  {tradingAmount >= 0 ? "+" : "-"}$
+                  {Math.abs(tradingAmount).toFixed(2)}
                 </div>
+              </div>
+            </div>
+
+            <div className="space-y-2 pt-1">
+              <div className="flex h-2 w-full overflow-hidden rounded-full bg-white/10 gap-0.5">
+                {totalExpenses > 0 && (
+                  <div
+                    className="h-full bg-[#b6b6b6] transition-all duration-500"
+                    style={{ width: `${expenseRatio}%` }}
+                  />
+                )}
+                {remainingRatio > 0 && (
+                  <div
+                    className="h-full bg-[#50D5A2] transition-all duration-500"
+                    style={{ width: `${remainingRatio}%` }}
+                  />
+                )}
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-slate-300 tabular-nums">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#b6b6b6]" />
+                  Expenses ({expenseRatio.toFixed(0)}%)
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[#50D5A2]" />
+                  Remaining ({remainingRatio.toFixed(0)}%)
+                </span>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-800 shadow-sm">
-          <CardHeader className="pb-2">
-            <div className="flex justify-between items-center">
+        <Card className="bg-white dark:bg-slate-900 border-gray-200/80 dark:border-slate-800 shadow-sm rounded-2xl overflow-hidden">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between gap-3">
               <div>
-                <CardTitle className="text-sm text-gray-900 dark:text-white">
-                  Cash Flow Analysis
+                <CardTitle className="text-sm font-semibold text-gray-900 dark:text-white">
+                  All Transactions
                 </CardTitle>
-                <div className="text-xs text-gray-600 dark:text-slate-400">
-                  Income vs Expenses
-                </div>
-              </div>
-              <PieChart className="h-4 w-4 text-gray-400 dark:text-slate-500" />
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <div className="flex justify-between text-xs mb-2">
-                <span className="text-gray-600 dark:text-slate-400">
-                  Income
-                </span>
-                <span className="font-medium text-emerald-600 dark:text-emerald-400">
-                  ${totalIncome.toFixed(2)}
-                </span>
-              </div>
-              <div className="relative h-2 bg-gray-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div
-                  className="absolute left-0 top-0 h-full bg-gradient-to-r from-emerald-400 to-emerald-500 rounded-full transition-all duration-500"
-                  style={{ width: `${totalIncome > 0 ? "100%" : "0%"}` }}
-                />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex justify-between text-xs mb-2">
-                <span className="text-gray-600 dark:text-slate-400">
-                  Expenses
-                </span>
-                <span className="font-medium text-red-600 dark:text-red-400">
-                  ${totalExpenses.toFixed(2)}
-                </span>
-              </div>
-              <div className="relative h-2 bg-gray-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div
-                  className="absolute left-0 top-0 h-full bg-gradient-to-r from-red-400 to-red-500 rounded-full transition-all duration-500"
-                  style={{ width: `${totalExpenses > 0 ? "100%" : "0%"}` }}
-                />
-              </div>
-            </div>
-
-            <div className="border-t border-gray-100 dark:border-slate-800 pt-4 space-y-2">
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600 dark:text-slate-400">
-                  Net Cash Flow
-                </span>
-                <div
-                  className={`text-sm font-bold ${balance >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}
-                >
-                  ${balance.toFixed(2)}
-                </div>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600 dark:text-slate-400">
-                  Trading Result
-                </span>
-                <div
-                  className={`text-sm font-bold ${tradingAmount >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}
-                >
-                  ${tradingAmount.toFixed(2)}
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-white dark:bg-slate-900 border-gray-200 dark:border-slate-800 shadow-sm">
-          <CardHeader className="pb-0">
-            <div className="flex justify-between items-center">
-              <div className="flex items-center gap-3">
-                <div>
-                  <CardTitle className="text-sm text-gray-900 dark:text-white">
-                    All Transactions
-                  </CardTitle>
-                  <div className="text-xs text-gray-600 dark:text-slate-400">
-                    Today&apos;s activity
-                  </div>
-                </div>
+                <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
+                  {visibleTransactions.length}{" "}
+                  {visibleTransactions.length === 1 ? "item" : "items"} shown
+                </p>
               </div>
 
               <Dialog>
@@ -336,7 +278,7 @@ export function Finance() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="h-8 gap-1.5 px-2.5 text-xs border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700"
+                    className="h-8 gap-1.5 px-3 text-xs rounded-xl border-gray-200 dark:border-slate-700 bg-gray-50/80 dark:bg-slate-800 text-gray-700 dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-700"
                   >
                     <SlidersHorizontal className="h-3.5 w-3.5" />
                     <span>
@@ -347,44 +289,13 @@ export function Finance() {
                   </Button>
                 </DialogTrigger>
 
-                <DialogContent>
+                <DialogContent showCloseButton={false} className="rounded-2xl">
                   <DialogHeader>
                     <DialogTitle>Monthly Payment</DialogTitle>
                     <DialogDescription>
-                      Check the items you want to display or add a new item.
+                      Check the items you want to display.
                     </DialogDescription>
                   </DialogHeader>
-
-                  <form
-                    onSubmit={handleAddItem}
-                    className="flex items-center gap-2"
-                  >
-                    <input
-                      type="text"
-                      value={newTitle}
-                      onChange={(e) => setNewTitle(e.target.value)}
-                      placeholder="Item name"
-                      className="flex-1 min-w-0 h-9 rounded-md border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-xs text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
-                    />
-                    <input
-                      type="number"
-                      min="0.01"
-                      step="0.01"
-                      value={newAmount}
-                      onChange={(e) => setNewAmount(e.target.value)}
-                      placeholder="Amount"
-                      className="w-24 h-9 rounded-md border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-xs text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
-                    />
-                    <Button
-                      type="submit"
-                      size="sm"
-                      disabled={!canAddItem}
-                      className="h-9 px-3 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
-                    >
-                      <Plus className="h-3.5 w-3.5 mr-1" />
-                      Add
-                    </Button>
-                  </form>
 
                   <div className="flex items-center justify-between text-xs text-gray-500 dark:text-slate-400 border-b border-gray-100 dark:border-slate-800 pb-2">
                     <span>
@@ -404,15 +315,11 @@ export function Finance() {
                     {expenseTransactions.map((item) => {
                       const key = getTransactionKey(item);
                       const isChecked = !hiddenKeys.includes(key);
-                      const isCustom = customPayments.some(
-                        (cp) =>
-                          cp.title === item.title && cp.type === item.type,
-                      );
 
                       return (
                         <div
                           key={key}
-                          className="flex items-center justify-between gap-3 rounded-lg border border-gray-100 dark:border-slate-800 px-3 py-2.5 hover:bg-gray-50 dark:hover:bg-slate-800/60 transition-colors"
+                          className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 dark:border-slate-800 px-3 py-2.5 hover:bg-gray-50 dark:hover:bg-slate-800/60 transition-colors"
                         >
                           <label className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
                             <Checkbox
@@ -423,21 +330,9 @@ export function Finance() {
                               {item.title}
                             </span>
                           </label>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <span className="text-xs font-semibold text-red-600 dark:text-red-400">
-                              -${item.amount.toFixed(2)}
-                            </span>
-                            {isCustom && (
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteCustomItem(item)}
-                                aria-label={`Remove ${item.title}`}
-                                className="p-1 rounded text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </button>
-                            )}
-                          </div>
+                          <span className="text-xs font-semibold text-rose-600 dark:text-rose-400 shrink-0 tabular-nums">
+                            -${item.amount.toFixed(2)}
+                          </span>
                         </div>
                       );
                     })}
@@ -445,7 +340,7 @@ export function Finance() {
 
                   <DialogFooter>
                     <DialogClose asChild>
-                      <Button type="button" size="sm">
+                      <Button type="button" size="sm" className="rounded-xl">
                         Done
                       </Button>
                     </DialogClose>
@@ -455,49 +350,85 @@ export function Finance() {
             </div>
           </CardHeader>
 
-          <CardContent className="space-y-3 mt-4">
+          <CardContent className="space-y-2.5">
             {visibleTransactions.length === 0 ? (
-              <div className="text-center text-xs text-gray-500 dark:text-slate-400 py-4">
+              <div className="rounded-xl bg-gray-50 dark:bg-slate-800/50 text-center text-xs text-gray-500 dark:text-slate-400 py-6">
                 No items selected. Use Filter to choose items to show.
               </div>
             ) : (
-              visibleTransactions.map((item) => (
-                <div
-                  key={getTransactionKey(item)}
-                  className="flex justify-between text-xs border-b border-gray-50 dark:border-slate-800/60 pb-2 last:border-0"
-                >
-                  <span className="text-gray-700 dark:text-slate-300 font-medium uppercase">
-                    {item.title}
-                  </span>
-                  <span
-                    className={`text-xs font-semibold ${
-                      item.type === "income"
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : "text-red-600 dark:text-red-400"
-                    }`}
-                  >
-                    {item.type === "income" ? "+" : "-"}$
-                    {item.amount.toFixed(2)}
-                  </span>
-                </div>
-              ))
+              <div className="space-y-2">
+                {visibleTransactions.map((item) => {
+                  const isIncome = item.type === "income";
+                  const share =
+                    !isIncome && totalIncome > 0
+                      ? Math.round((item.amount / totalIncome) * 100)
+                      : null;
+
+                  return (
+                    <div
+                      key={getTransactionKey(item)}
+                      className="flex items-center justify-between gap-3 rounded-xl bg-gray-50/70 dark:bg-slate-800/50 hover:bg-gray-100/80 dark:hover:bg-slate-800 px-3 py-2.5 transition-colors"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg ${
+                            isIncome
+                              ? "bg-emerald-100/80 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400"
+                              : "bg-rose-100/80 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400"
+                          }`}
+                        >
+                          {isIncome ? (
+                            <ArrowDownLeft className="h-4 w-4" />
+                          ) : (
+                            <ArrowUpRight className="h-4 w-4" />
+                          )}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold uppercase text-gray-900 dark:text-slate-100 truncate">
+                            {item.title}
+                          </div>
+                          <div className="text-[11px] text-gray-500 dark:text-slate-400">
+                            {isIncome
+                              ? "Income"
+                              : share !== null
+                                ? `${share}% of income`
+                                : "Expense"}
+                          </div>
+                        </div>
+                      </div>
+
+                      <span
+                        className={`text-xs font-bold tabular-nums shrink-0 ${
+                          isIncome
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : "text-rose-600 dark:text-rose-400"
+                        }`}
+                      >
+                        {isIncome ? "+" : "-"}${item.amount.toFixed(2)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
             )}
 
-            <div className="flex justify-between text-xs pt-2">
-              <span className="text-gray-600 dark:text-slate-400">
-                Savings Rate
-              </span>
-              <span
-                className={`font-medium ${
-                  balance > 0
-                    ? "text-emerald-600 dark:text-emerald-400"
-                    : "text-red-600 dark:text-red-400"
-                }`}
-              >
-                {totalIncome > 0
-                  ? ((balance / totalIncome) * 100).toFixed(1) + "%"
-                  : "0%"}
-              </span>
+            <div className="pt-2 border-t border-gray-100 dark:border-slate-800">
+              <div className="flex items-center justify-between rounded-xl bg-gray-50 dark:bg-slate-800/60 px-3 py-2.5">
+                <span className="text-xs font-medium text-gray-600 dark:text-slate-400">
+                  Savings Rate
+                </span>
+                <span
+                  className={`text-xs font-bold px-2 py-0.5 rounded-full tabular-nums ${
+                    balance > 0
+                      ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                      : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
+                  }`}
+                >
+                  {totalIncome > 0
+                    ? `${((balance / totalIncome) * 100).toFixed(1)}%`
+                    : "0%"}
+                </span>
+              </div>
             </div>
           </CardContent>
         </Card>

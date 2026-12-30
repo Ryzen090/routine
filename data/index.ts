@@ -1,4 +1,4 @@
-import { Goal, MyTool, Note, Payment, Task } from "@/types";
+import { MyTool, Note, Payment, Task } from "@/types";
 
 export const defaultTasks: Task[] = [
   {
@@ -100,17 +100,6 @@ export const defaultTasks: Task[] = [
     recurring: true,
     priority: "medium",
   },
-  // {
-  //   id: "11",
-  //   title: "Reading",
-  //   icon: "📖",
-  //   startTime: "19:00",
-  //   endTime: "19:30",
-  //   category: "routine",
-  //   completed: false,
-  //   recurring: true,
-  //   priority: "high",
-  // },
   {
     id: "12",
     title: "Trading",
@@ -149,18 +138,13 @@ export const defaultTasks: Task[] = [
 
 export const defaultNotes: Note[] = [
   {
-    id: "1",
-    title: "Coding",
-    content: "Improvement Code",
+    id: "2027-career",
+    title: "Career",
+    content: "2027 Plan · Income & Career Growth",
     subNotes: [
       {
-        id: "1-1",
-        content: "Learn backend development",
-        completed: false,
-      },
-      {
-        id: "1-2",
-        content: "Learn frontend development",
+        id: "2027-career-1",
+        content: "Target a salary of $500–700/month.",
         completed: false,
       },
     ],
@@ -168,18 +152,32 @@ export const defaultNotes: Note[] = [
     updatedAt: new Date().toISOString(),
   },
   {
-    id: "5",
+    id: "2027-financial",
+    title: "Financial",
+    content: "2027 Plan · Saving & Investing",
+    subNotes: [
+      {
+        id: "2027-financial-1",
+        content: "Save money monthly.",
+        completed: false,
+      },
+      {
+        id: "2027-financial-2",
+        content: "Control spending.",
+        completed: false,
+      },
+    ],
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+  {
+    id: "2027-trading",
     title: "Trading",
-    content: "Learn Trading",
+    content: "2027 Plan · Consistency & Risk Control",
     subNotes: [
       {
-        id: "1-1",
-        content: "Inner Circle Trader (ICT)",
-        completed: false,
-      },
-      {
-        id: "1-2",
-        content: "Candle Range Theory (CRT)",
+        id: "2027-trading-2",
+        content: "Stop chasing losses and focus on consistency.",
         completed: false,
       },
     ],
@@ -187,53 +185,58 @@ export const defaultNotes: Note[] = [
     updatedAt: new Date().toISOString(),
   },
   {
-    id: "2",
-    title: "Reading",
-    content: "Grow knowledge",
+    id: "2027-health",
+    title: "Health",
+    content: "2027 Plan · Fitness & Daily Habits",
     subNotes: [
       {
-        id: "1-1",
-        content: "បណ្តាំកញ្រ្ជោងចាស់",
-        completed: true,
+        id: "2027-health-1",
+        content: "Do 5–10 push-ups every morning.",
+        completed: false,
+      },
+      {
+        id: "2027-health-2",
+        content: "Drink more water.",
+        completed: false,
+      },
+      {
+        id: "2027-health-4",
+        content: "Sleep before 11:30 PM.",
+        completed: false,
       },
     ],
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   },
   {
-    id: "4",
-    title: "Travel",
-    content: "Explore New Places",
+    id: "2027-personal-growth",
+    title: "Personal Growth",
+    content: "2027 Plan · Mindset & Discipline",
     subNotes: [
       {
-        id: "1-2",
-        content: "កែប",
-        completed: true,
+        id: "2027-personal-growth-1",
+        content: "Practice English.",
+        completed: false,
       },
       {
-        id: "1-3",
-        content: "បូកគោ (កំពត)",
-        completed: true,
+        id: "2027-personal-growth-2",
+        content: "Read 2 daily paragraphs .",
+        completed: false,
       },
       {
-        id: "1-1",
-        content: "កោះស្តេច (កោះកុង)",
-        completed: true,
+        id: "2027-personal-growth-3",
+        content: "Reduce social media.",
+        completed: false,
       },
       {
-        id: "1-4",
-        content: "ពយយាយម៉ៅ (កំពង់សោម)",
-        completed: true,
+        id: "2027-personal-growth-4",
+        content: "Plan tomorrow.",
+        completed: false,
       },
       {
-        id: "1-5",
-        content: "ជីផាត (កោះកុង)",
-        completed: true,
-      },
-      {
-        id: "1-6",
-        content: "អង្គរវត្ត (សៀមរាប)",
-        completed: true,
+        id: "2027-personal-growth-5",
+        content: "Practice drawing.",
+        completed: false,
       },
     ],
     createdAt: new Date().toISOString(),
@@ -259,7 +262,7 @@ export const defaultPayments: Payment[] = [
   {
     id: "1",
     title: "Salary",
-    amount: 440,
+    amount: 438,
     type: "income",
   },
   {
@@ -295,7 +298,7 @@ export const defaultPayments: Payment[] = [
   {
     id: "7",
     title: "Savings",
-    amount: 20,
+    amount: 30,
     type: "expense",
   },
 ];

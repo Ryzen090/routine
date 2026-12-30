@@ -3,7 +3,6 @@
 import React from "react";
 import { useApp } from "@/contexts/AppContext";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   BadgeCheck,
   Settings,
@@ -60,15 +59,6 @@ export function Navigation() {
               );
             })}
           </nav>
-        </div>
-
-        <div className="p-4 border-t border-gray-100 dark:border-slate-800/80 bg-gray-50/50 dark:bg-slate-900/50">
-          <div className="flex flex-col gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-slate-500 px-1">
-              Theme Mode
-            </span>
-            <ThemeToggle className="w-full justify-center" />
-          </div>
         </div>
       </div>
 

@@ -336,8 +336,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const savedAppState = localStorage.getItem("appState");
       if (savedAppState) {
         const parsedAppState = JSON.parse(savedAppState);
-        const { payments, ...rest } = parsedAppState as Partial<AppState>;
-        dispatch({ type: "LOAD_DATA", payload: rest });
+        const { payments, notes, ...rest } = parsedAppState as Partial<AppState>;
+        const savedNotesById: Record<string, Record<string, boolean>> = {};
+        if (Array.isArray(notes)) {
+          notes.forEach((note) => {
+            savedNotesById[note.id] = note.subNotes.reduce(
+              (subAcc, subNote) => {
+                subAcc[subNote.id] = subNote.completed;
+                return subAcc;
+              },
+              {} as Record<string, boolean>,
+            );
+          });
+        }
+        const mergedNotes = defaultNotes.map((note) => ({
+          ...note,
+          subNotes: note.subNotes.map((subNote) => ({
+            ...subNote,
+            completed: savedNotesById[note.id]?.[subNote.id] ?? subNote.completed,
+          })),
+        }));
+        dispatch({ type: "LOAD_DATA", payload: { ...rest, notes: mergedNotes } });
       }
 
       const todayData = localStorage.getItem(`dailyData_${today}`);
@@ -349,11 +368,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           completed: parsedTodayData.tasks[task.id] || false,
         }));
 
-        const updatedNotes = state.notes.map((note) => ({
+        const updatedNotes = defaultNotes.map((note) => ({
           ...note,
           subNotes: note.subNotes.map((subNote) => ({
             ...subNote,
-            completed: parsedTodayData.notes[note.id]?.[subNote.id] || false,
+            completed: parsedTodayData.notes?.[note.id]?.[subNote.id] || false,
           })),
         }));
 
