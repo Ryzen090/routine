@@ -64,15 +64,13 @@ function getCycleStartMonday(anchor26th: Date): Date {
   );
   const day = date.getDay();
 
-  if (day === 0) {
-    // Sunday -> next Monday (27th)
-    date.setDate(date.getDate() + 1);
-  } else if (day === 6) {
-    // Saturday -> next Monday (28th)
-    date.setDate(date.getDate() + 2);
-  } else {
-    // Mon–Fri -> Monday of the same week (includes 22–25 in the new month)
+  if (day >= 1 && day <= 3) {
+    // Mon–Wed -> Monday of the same week (24, 25 join the new month)
     date.setDate(date.getDate() - (day - 1));
+  } else {
+    // Thu–Sun -> next Monday (week stays in the previous month; new month starts next Monday)
+    const daysUntilNextMonday = day === 0 ? 1 : 8 - day;
+    date.setDate(date.getDate() + daysUntilNextMonday);
   }
 
   return date;

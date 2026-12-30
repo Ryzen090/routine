@@ -125,17 +125,6 @@ export function Setting() {
     0,
   );
 
-  const weeklyCompletion =
-    weeklyStats.length > 0
-      ? weeklyStats.reduce((sum, day) => sum + getRate(day), 0) /
-        weeklyStats.length
-      : 0;
-
-  const bestDayRate =
-    weeklyStats.length > 0
-      ? Math.max(...weeklyStats.map((d) => getRate(d)))
-      : null;
-
   const chartData = useMemo(() => {
     const todayStr = formatLocalDateKey(new Date());
 
@@ -162,7 +151,6 @@ export function Setting() {
   }, [weeklyStats, startOfWeek]);
 
   const maxRate = Math.max(...chartData.map((d) => d.rate), 100);
-  const completedRatio = Math.min(Math.round(weeklyCompletion), 100);
 
   return (
     <div className="min-h-screen bg-gray-50/70 dark:bg-slate-950 pt-6 pb-24 px-4 transition-colors">
@@ -185,50 +173,6 @@ export function Setting() {
           <span className="rounded-lg bg-gray-100 dark:bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-gray-600 dark:text-slate-300 shrink-0 tabular-nums">
             W{Math.ceil(new Date().getDate() / 7)}
           </span>
-        </div>
-
-        {/* Today's Completion Card */}
-        <div className="bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
-          <div className="flex items-baseline justify-between">
-            <div>
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-                Today
-              </h3>
-              <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5 tabular-nums">
-                {completedToday.length} of {todaysTasks.length} tasks completed
-              </p>
-            </div>
-            <span className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white tabular-nums">
-              {Math.round(dailyProgress)}%
-            </span>
-          </div>
-
-          <div className="h-2 w-full rounded-full bg-gray-100 dark:bg-slate-800 overflow-hidden">
-            <div
-              className="h-full rounded-full bg-[#50D5A2] transition-all duration-500"
-              style={{ width: `${Math.round(dailyProgress)}%` }}
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 pt-3 border-t border-gray-100 dark:border-slate-800 text-center">
-            <div>
-              <div className="text-[11px] text-gray-500 dark:text-slate-400">
-                Weekly Avg
-              </div>
-              <div className="text-sm font-semibold text-gray-900 dark:text-white mt-0.5 tabular-nums">
-                {completedRatio}%
-              </div>
-            </div>
-
-            <div>
-              <div className="text-[11px] text-gray-500 dark:text-slate-400">
-                Best Day
-              </div>
-              <div className="text-sm font-semibold text-gray-900 dark:text-white mt-0.5 tabular-nums">
-                {bestDayRate !== null ? `${bestDayRate.toFixed(0)}%` : "–"}
-              </div>
-            </div>
-          </div>
         </div>
 
         {/* Weekly Performance Chart */}
